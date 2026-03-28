@@ -4,17 +4,18 @@ import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.entity.Entity;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerManager;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.TypeFilter;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
 
 public class EntitiesMonitor implements ModInitializer {
+
     public static final String MOD_ID = "entitiesmonitor";
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -52,10 +53,10 @@ public class EntitiesMonitor implements ModInitializer {
                     .replace("{count}", String.valueOf(total))
                     .replace("{threshold}", String.valueOf(config.threshold));
 
-            Text text = Text.literal(msg);
+            Component text = Component.literal(msg);
 
-            PlayerManager pm = server.getPlayerManager();
-            pm.broadcast(text, player -> text, config.overlay);
+            PlayerList pl = server.getPlayerList();
+            pl.broadcastSystemMessage(text, _ -> text, config.overlay);
 
             LOGGER.info("[{}] {}", MOD_ID, msg);
 
@@ -67,12 +68,13 @@ public class EntitiesMonitor implements ModInitializer {
 
     private int countAllEntities(MinecraftServer server) {
         CountingList<Entity> counter = new CountingList<>();
-        TypeFilter<Entity, Entity> anyEntity = TypeFilter.instanceOf(Entity.class);
+        EntityTypeTest<Entity, Entity> anyEntity = EntityTypeTest.forClass(Entity.class);
 
-        for (ServerWorld world : server.getWorlds()) {
-            world.collectEntitiesByType(anyEntity, e -> true, counter);
+        for (ServerLevel world : server.getAllLevels()) {
+            world.getEntities(anyEntity, _ -> true, counter);
         }
 
         return counter.getCount();
     }
+
 }

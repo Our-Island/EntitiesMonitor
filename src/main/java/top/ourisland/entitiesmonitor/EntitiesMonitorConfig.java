@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class EntitiesMonitorConfig {
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public int threshold = 800;
@@ -25,16 +26,17 @@ public final class EntitiesMonitorConfig {
                 String json = Files.readString(path, StandardCharsets.UTF_8);
                 EntitiesMonitorConfig loaded = GSON.fromJson(json, EntitiesMonitorConfig.class);
                 if (loaded != null) cfg = loaded;
-            } catch (Exception ignored) {
+            } catch (Exception _) {
             }
         }
 
         try {
             Files.createDirectories(path.getParent());
             Files.writeString(path, GSON.toJson(cfg), StandardCharsets.UTF_8);
-        } catch (IOException ignored) {
+        } catch (IOException _) {
         }
 
         return cfg;
     }
+
 }

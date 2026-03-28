@@ -3,6 +3,7 @@ package top.ourisland.entitiesmonitor;
 import java.util.AbstractList;
 
 public final class CountingList<T> extends AbstractList<T> {
+
     private int count = 0;
 
     @Override
@@ -24,4 +25,5 @@ public final class CountingList<T> extends AbstractList<T> {
     public int getCount() {
         return count;
     }
+
 }
