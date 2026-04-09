@@ -34,7 +34,7 @@ dependencies {
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
 
     implementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
 }
 
 tasks.processResources {
